@@ -1,0 +1,593 @@
+
+@import "tailwindcss";
+
+@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
+@source "../../storage/framework/views/*.php";
+
+/* =========================================
+   DESIGN TOKENS
+========================================= */
+
+@theme inline {
+    --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+
+    --color-background: var(--background);
+    --color-surface: var(--surface);
+    --color-surface-muted: var(--surface-muted);
+
+    --color-foreground: var(--foreground);
+    --color-muted: var(--muted);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-border: var(--border);
+}
+
+/* LIGHT MODE */
+
+:root {
+    color-scheme: light;
+
+    --background: #FAF7F8;
+    --surface: #FFFFFF;
+    --surface-muted: #F1EAED;
+
+    --foreground: #26171D;
+    --muted: #76666D;
+
+    --accent: #5C0018;
+    --accent-foreground: #FFFFFF;
+
+    --border: rgba(92, 0, 24, 0.14);
+
+    --grid-line: rgba(92, 0, 24, 0.07);
+    --soft-glow: rgba(92, 0, 24, 0.08);
+
+    --shadow-card: 0 20px 60px rgba(38, 23, 29, 0.07);
+}
+
+/* DARK MODE */
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+
+    --background: #050505;
+    --surface: #101010;
+    --surface-muted: #191919;
+
+    --foreground: #F5F5F5;
+    --muted: #999999;
+
+    --accent: #FFFFFF;
+    --accent-foreground: #050505;
+
+    --border: rgba(255, 255, 255, 0.13);
+
+    --grid-line: rgba(255, 255, 255, 0.055);
+    --soft-glow: rgba(255, 255, 255, 0.06);
+
+    --shadow-card: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+/* =========================================
+   BASE STYLES
+========================================= */
+
+@layer base {
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 100px;
+    }
+
+    body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+
+        background: var(--background);
+        color: var(--foreground);
+
+        font-family: var(--font-sans);
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+
+        transition:
+            background-color 300ms ease,
+            color 300ms ease;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+        font: inherit;
+    }
+
+    button {
+        cursor: pointer;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    img,
+    video,
+    svg {
+        display: block;
+        max-width: 100%;
+    }
+
+    ::selection {
+        background: var(--accent);
+        color: var(--accent-foreground);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 5px;
+    }
+}
+
+/* =========================================
+   GLOBAL DESIGN UTILITIES
+========================================= */
+
+.page-shell {
+    width: min(100% - 48px, 1440px);
+    margin-inline: auto;
+}
+
+.section-spacing {
+    padding-block: clamp(88px, 12vw, 160px);
+}
+
+.section-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+
+    color: var(--accent);
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+
+.section-kicker::before {
+    width: 28px;
+    height: 1px;
+    background: currentColor;
+    content: "";
+}
+
+.display-title {
+    font-size: clamp(3rem, 8vw, 7.5rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.075em;
+}
+
+.display-title span {
+    color: var(--accent);
+}
+
+.section-title {
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.065em;
+}
+
+.muted-copy {
+    color: var(--muted);
+    line-height: 1.9;
+}
+
+/* =========================================
+   CREATIVE BACKGROUNDS
+========================================= */
+
+.grid-background {
+    background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+
+    background-size: 56px 56px;
+}
+
+.radial-background {
+    background:
+        radial-gradient(
+            circle at 75% 35%,
+            var(--soft-glow),
+            transparent 38%
+        );
+}
+
+.noise-background {
+    position: relative;
+    isolation: isolate;
+}
+
+.noise-background::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.035;
+    content: "";
+
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+}
+
+/* =========================================
+   INTERACTIVE ELEMENTS
+========================================= */
+
+.interactive-card {
+    border: 1px solid var(--border);
+    background: var(--surface);
+
+    transition:
+        transform 350ms cubic-bezier(.2, .7, .2, 1),
+        border-color 350ms ease,
+        box-shadow 350ms ease;
+}
+
+.interactive-card:hover {
+    transform: translateY(-7px);
+    border-color: var(--accent);
+    box-shadow: var(--shadow-card);
+}
+
+.image-reveal {
+    overflow: hidden;
+}
+
+.image-reveal img {
+    transition: transform 700ms cubic-bezier(.2, .7, .2, 1);
+}
+
+.image-reveal:hover img {
+    transform: scale(1.045);
+}
+
+.button-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    padding: 15px 24px;
+
+    background: var(--accent);
+    color: var(--accent-foreground);
+
+    font-size: 13px;
+    font-weight: 700;
+
+    transition:
+        transform 250ms ease,
+        opacity 250ms ease;
+}
+
+.button-primary:hover {
+    transform: translateY(-3px);
+    opacity: 0.88;
+}
+
+.button-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    padding: 14px 23px;
+
+    border: 1px solid var(--border);
+    color: var(--foreground);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    transition:
+        border-color 250ms ease,
+        background-color 250ms ease;
+}
+
+.button-outline:hover {
+    border-color: var(--accent);
+    background: var(--surface-muted);
+}
+
+/* =========================================
+   ANIMATION FOUNDATION
+========================================= */
+
+@keyframes fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.animate-fade-up {
+    animation: fade-up 800ms cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.animate-fade-in {
+    animation: fade-in 900ms ease both;
+}
+
+.animate-float {
+    animation: float 5s ease-in-out infinite;
+}
+
+/* =========================================
+   SCROLL REVEAL ANIMATIONS
+========================================= */
+
+.reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(45px);
+
+    transition:
+        opacity 800ms cubic-bezier(.2, .7, .2, 1),
+        transform 800ms cubic-bezier(.2, .7, .2, 1);
+
+    will-change: opacity, transform;
+}
+
+.reveal-on-scroll.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.reveal-scale {
+    opacity: 0;
+    transform: translateY(35px) scale(.97);
+
+    transition:
+        opacity 900ms cubic-bezier(.2, .7, .2, 1),
+        transform 900ms cubic-bezier(.2, .7, .2, 1);
+}
+
+.reveal-scale.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* STAGGERED ANIMATION DELAYS */
+
+.reveal-delay-1 {
+    transition-delay: 100ms;
+}
+
+.reveal-delay-2 {
+    transition-delay: 200ms;
+}
+
+.reveal-delay-3 {
+    transition-delay: 300ms;
+}
+
+.reveal-delay-4 {
+    transition-delay: 400ms;
+}
+
+/* =========================================
+   HERO ENTRANCE
+========================================= */
+
+@keyframes hero-panel-enter {
+    from {
+        opacity: 0;
+        transform: translateY(32px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#home .page-shell > div {
+    animation: hero-panel-enter 900ms cubic-bezier(.2, .7, .2, 1) both;
+}
+
+#home .page-shell > div:nth-child(2) {
+    animation-delay: 180ms;
+}
+
+/* =========================================
+   SCROLL PROGRESS BAR
+========================================= */
+
+.scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+
+    width: 0%;
+    height: 3px;
+
+    background: var(--accent);
+
+    transition: width 80ms linear;
+}
+
+/* =========================================
+   ACTIVE NAVIGATION
+========================================= */
+
+.desktop-nav-link {
+    position: relative;
+    transition: color 250ms ease;
+}
+
+.desktop-nav-link.is-active {
+    color: var(--accent);
+}
+
+.desktop-nav-link.is-active::after {
+    position: absolute;
+    right: 0;
+    bottom: -7px;
+    left: 0;
+
+    height: 2px;
+
+    background: currentColor;
+    content: "";
+}
+
+.mobile-nav-link {
+    transition:
+        color 250ms ease,
+        background-color 250ms ease;
+}
+
+.mobile-nav-link.is-active {
+    color: var(--accent);
+    background: var(--surface-muted);
+}
+
+/* =========================================
+   PROJECT CARD INTERACTIONS
+========================================= */
+
+#projects article {
+    position: relative;
+    overflow: hidden;
+
+    transition:
+        transform 400ms cubic-bezier(.2, .7, .2, 1),
+        border-color 300ms ease,
+        box-shadow 400ms ease;
+}
+
+#projects article:hover {
+    transform: translateY(-8px);
+    border-color: var(--accent);
+    box-shadow: var(--shadow-card);
+}
+
+#projects article h3 {
+    transition: letter-spacing 350ms ease;
+}
+
+#projects article:hover h3 {
+    letter-spacing: -0.075em;
+}
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--muted);
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 640px) {
+    .page-shell {
+        width: min(100% - 32px, 1440px);
+    }
+
+    .section-spacing {
+        padding-block: 80px;
+    }
+
+    .reveal-delay-3,
+    .reveal-delay-4 {
+        transition-delay: 100ms;
+    }
+}
+
+/* =========================================
+   ACCESSIBILITY - REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .reveal-on-scroll,
+    .reveal-scale {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    #home .page-shell > div {
+        animation: none;
+    }
+
+    #projects article,
+    #projects article h3,
+    .desktop-nav-link,
+    .mobile-nav-link {
+        transition: none;
+    }
+}
